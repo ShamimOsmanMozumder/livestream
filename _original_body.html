@@ -1,0 +1,327 @@
+﻿<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo"><span class="logo-dot"></span>StreamFlow</a>
+  <ul class="nav-links">
+    <li><a href="#" class="active">Home</a></li>
+    <li><a href="#channels">Channels</a></li>
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#sports-sec" style="color:var(--accent2);font-weight:700">âš½ Sports</a></li>
+    <li><a href="#standings-sec">Standings</a></li>
+    <li><a href="#sports-news-sec">News</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-ghost multi-view-btn" onclick="openMultiView()" title="Multi-Stream View" style="padding:.4rem .8rem;font-size:.78rem">
+      â¬› Multi-View
+    </button>
+    <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn" title="Toggle theme">ðŸŒ™</button>
+    <div class="search-wrap">
+      <span class="search-icon">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </span>
+      <input type="text" id="nav-search" placeholder="Search channelsâ€¦" oninput="onNavSearch()">
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-emojis">
+    <span class="hero-emoji">âš½</span>
+    <span class="hero-emoji">ðŸ€</span>
+    <span class="hero-emoji">ðŸˆ</span>
+    <span class="hero-emoji">ðŸŽ¾</span>
+    <span class="hero-emoji">ðŸ’</span>
+    <span class="hero-emoji">âš¾</span>
+    <span class="hero-emoji">ðŸ</span>
+    <span class="hero-emoji">ðŸ‰</span>
+    <span class="hero-emoji">ðŸ“</span>
+    <span class="hero-emoji">ðŸ¥Š</span>
+    <span class="hero-emoji">ðŸ¸</span>
+    <span class="hero-emoji">ðŸ¥‹</span>
+    <span class="hero-emoji">â›·ï¸</span>
+    <span class="hero-emoji">ðŸŠ</span>
+    <span class="hero-emoji">ðŸ¤¾</span>
+    <span class="hero-emoji">ðŸ¥…</span>
+  </div>
+  <div class="container">
+    <div class="live-badge"><span class="live-dot"></span>Live Now</div>
+    <h1>Never miss<br><em>the game</em></h1>
+    <p class="hero-sub">Free live sports streaming â€” football, cricket, and more from around the world, plus news &amp; entertainment. No sign-up required.</p>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="scrollToSports()">
+        âš½ Watch sports now
+      </button>
+      <button class="btn-ghost" onclick="document.getElementById('channels').scrollIntoView({behavior:'smooth'})">
+        Browse all channels â†’
+      </button>
+    </div>
+    <div class="hero-stats">
+      <div><span class="stat-num" id="hero-count">â€¦</span><span class="stat-lbl">Live channels</span></div>
+      <div><span class="stat-num" id="sports-count">â€¦</span><span class="stat-lbl">Sports channels</span></div>
+      <div><span class="stat-num">80+</span><span class="stat-lbl">Countries</span></div>
+    </div>
+    <div class="hero-trending" id="hero-trending"></div>
+  </div>
+</div>
+
+<!-- MULTI-SPORT HUB -->
+<div class="sports-strip" id="sports-sec">
+  <div class="container">
+    <div class="section-header reveal" style="margin-bottom:1rem">
+      <div>
+        <div class="section-eyebrow"><span class="eyebrow-line"></span>Sports Zone</div>
+        <h2 class="section-title" id="sport-hub-title">Live Scores & Analysis</h2>
+        <p style="font-size:.85rem;color:var(--text3);margin-top:.25rem">Live scores, fixtures, results & deep match analysis â€” powered by ESPN</p>
+      </div>
+      <button class="btn-primary" onclick="scrollToSports()">Find sports channels â†’</button>
+    </div>
+    <div class="sport-pills reveal" id="sport-pills"></div>
+    <div class="league-pills reveal" id="league-pills"></div>
+    <div class="wc-tabs reveal" id="wc-tabs" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem">
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+        <button class="wc-tab active" data-tab="live" onclick="setWcTab('live')">ðŸ”´ Live &amp; Today</button>
+        <button class="wc-tab" data-tab="upcoming" onclick="setWcTab('upcoming')">ðŸ“… Upcoming</button>
+        <button class="wc-tab" data-tab="results" onclick="setWcTab('results')">ðŸ“Š Results</button>
+      </div>
+      <button class="wc-tab" onclick="loadSportData()" title="Refresh scores" style="font-size:.85rem">ðŸ”„ Refresh</button>
+    </div>
+    <div class="wc-matches reveal" id="wc-matches">
+      <div class="wc-loading">Loading match dataâ€¦</div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYSIS MODAL -->
+<div id="analysis-overlay" onclick="if(event.target===this)closeAnalysis()">
+  <div class="analysis-modal" onclick="event.stopPropagation()">
+    <div class="analysis-header">
+      <div class="analysis-title">Match Analysis</div>
+      <button class="player-close" onclick="closeAnalysis()">âœ•</button>
+    </div>
+    <div class="analysis-tabs" id="analysis-tabs">
+      <div class="analysis-tab active" data-panel="overview" onclick="switchAnalysisTab('overview')">Overview</div>
+      <div class="analysis-tab" data-panel="stats" onclick="switchAnalysisTab('stats')">Statistics</div>
+      <div class="analysis-tab" data-panel="lineup" onclick="switchAnalysisTab('lineup')">Lineups</div>
+      <div class="analysis-tab" data-panel="timeline" onclick="switchAnalysisTab('timeline')">Timeline</div>
+      <div class="analysis-tab" data-panel="h2h" onclick="switchAnalysisTab('h2h')">H2H</div>
+      <div class="analysis-tab" data-panel="standings" onclick="switchAnalysisTab('standings')">Standings</div>
+      <div class="analysis-tab" data-panel="odds" onclick="switchAnalysisTab('odds')">Odds</div>
+      <div class="analysis-tab" data-panel="scorers" onclick="switchAnalysisTab('scorers')">Top Scorers</div>
+    </div>
+    <div class="analysis-body" id="analysis-body"></div>
+  </div>
+</div>
+
+<!-- STANDINGS SECTION -->
+<section id="standings-sec">
+  <div class="container">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-eyebrow"><span class="eyebrow-line"></span>League Tables</div>
+        <h2 class="section-title">Standings</h2>
+        <p style="font-size:.85rem;color:var(--text3);margin-top:.25rem">Current league tables across major sports</p>
+      </div>
+    </div>
+    <div class="standings-header reveal">
+      <select class="standings-select" id="standings-sport-select" onchange="onStandingsSportChange()">
+        <option value="soccer">âš½ Soccer</option>
+        <option value="basketball">ðŸ€ Basketball</option>
+        <option value="football">ðŸˆ Football</option>
+        <option value="hockey">ðŸ’ Hockey</option>
+        <option value="baseball">âš¾ Baseball</option>
+      </select>
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <select class="standings-select" id="standings-league-select" onchange="loadStandings()"></select>
+        <button class="standings-toggle-btn" id="standings-compact-btn" onclick="toggleStandingsCompact()" style="width:auto;padding:.4rem .8rem;margin:0;font-size:.75rem">
+          Compact <span class="standings-compact-badge" id="compact-badge">ON</span>
+        </button>
+      </div>
+    </div>
+    <div class="standings-collapse-wrap collapsing" id="standings-collapse">
+      <div class="reveal" id="standings-container" style="overflow-x:auto">
+        <div class="wc-loading">Select a league to view standings</div>
+      </div>
+    </div>
+    <button class="standings-toggle-btn" id="standings-expand-btn" onclick="toggleStandingsExpand()">
+      Show standings â–¾
+    </button>
+  </div>
+</section>
+
+<!-- SPORTS NEWS -->
+<section id="sports-news-sec" style="background:var(--bg2);border-radius:24px;margin:0 1rem">
+  <div class="container">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-eyebrow"><span class="eyebrow-line"></span>Latest Updates</div>
+        <h2 class="section-title">Sports News</h2>
+        <p style="font-size:.85rem;color:var(--text3);margin-top:.25rem">Breaking news from the world of sports</p>
+      </div>
+    </div>
+    <div class="filter-bar reveal" id="news-filter-bar"></div>
+    <div class="news-cards-grid reveal" id="sports-news-grid">
+      <div style="height:180px" class="skeleton"></div>
+      <div style="height:180px" class="skeleton"></div>
+      <div style="height:180px" class="skeleton"></div>
+      <div style="height:180px" class="skeleton"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="container">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-eyebrow"><span class="eyebrow-line"></span>Browse</div>
+        <h2 class="section-title">Categories</h2>
+      </div>
+    </div>
+    <div class="categories-grid" id="cat-grid"></div>
+  </div>
+</section>
+
+<!-- ALL CHANNELS -->
+<section id="channels">
+  <div class="container">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-eyebrow"><span class="eyebrow-line"></span>Directory</div>
+        <h2 class="section-title">All channels</h2>
+        <p style="font-size:.85rem;color:var(--text3);margin-top:.25rem">Click any channel to watch live in your browser</p>
+      </div>
+    </div>
+    <div class="filter-bar reveal" id="filter-bar"></div>
+    <div class="channels-grid" id="channels-grid">
+      <!-- skeletons -->
+      <div style="height:80px" class="skeleton"></div>
+      <div style="height:80px" class="skeleton"></div>
+      <div style="height:80px" class="skeleton"></div>
+      <div style="height:80px" class="skeleton"></div>
+      <div style="height:80px" class="skeleton"></div>
+      <div style="height:80px" class="skeleton"></div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section id="news-sec" style="background:var(--bg2);border-radius:24px;margin:0 1rem">
+  <div class="container">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-eyebrow"><span class="eyebrow-line"></span>Stay informed</div>
+        <h2 class="section-title">News channels</h2>
+      </div>
+      <a href="#" class="see-all" onclick="setFilter('News');document.getElementById('channels').scrollIntoView({behavior:'smooth'});return false">See all news â†’</a>
+    </div>
+    <div class="channels-grid" id="news-grid">
+      <div style="height:80px" class="skeleton"></div>
+      <div style="height:80px" class="skeleton"></div>
+      <div style="height:80px" class="skeleton"></div>
+      <div style="height:80px" class="skeleton"></div>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTRIES -->
+<section>
+  <div class="container">
+    <div class="section-header reveal">
+      <div>
+        <div class="section-eyebrow"><span class="eyebrow-line"></span>By region</div>
+        <h2 class="section-title">Tune in by country</h2>
+      </div>
+    </div>
+    <div class="countries-flex reveal" id="countries-wrap"></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left">Â© 2026 StreamFlow â€” Free live TV. Streams sourced from iptv-org open database.</div>
+  <div class="footer-links">
+    <a href="https://github.com/iptv-org/iptv" target="_blank">IPTV-ORG</a>
+    <a href="https://tv.zayeef.dev" target="_blank">StreamLive</a>
+    <a class="attr-badge" href="https://sportscore.com" target="_blank">Powered by SportScore</a>
+  </div>
+</footer>
+
+<!-- PLAYER MODAL -->
+<div id="player-overlay" onclick="handleOverlayClick(event)">
+  <div class="player-modal" onclick="event.stopPropagation()">
+    <div class="player-header">
+      <div class="player-ch-info">
+        <div class="player-ch-logo" id="p-logo"></div>
+        <div>
+          <div class="player-ch-name" id="p-name">Channel</div>
+          <div class="player-ch-cat" id="p-cat">Category</div>
+        </div>
+      </div>
+      <button class="player-close" onclick="closePlayer()">âœ•</button>
+    </div>
+    <div class="player-video-wrap">
+      <video id="hls-video" controls playsinline></video>
+      <div class="player-msg" id="player-msg">
+        <div class="player-msg-icon" id="p-msg-icon">ðŸ“¡</div>
+        <div style="font-weight:600;color:var(--text);font-size:.95rem" id="p-msg-title">Connectingâ€¦</div>
+        <div id="p-msg-sub" style="color:var(--text3);font-size:.8rem;max-width:320px">Loading the stream, please wait.</div>
+      </div>
+    </div>
+    <div class="player-footer">
+      <div class="player-quality" id="p-quality">â€”</div>
+      <div class="player-footer-actions">
+        <button class="player-btn-small" id="p-retry-btn" onclick="retryPlayer()" style="display:none">âŸ³ Retry</button>
+        <a id="p-ext-link" href="#" target="_blank" class="player-btn-small">Open in new tab â†—</a>
+        <button class="player-btn-small" onclick="closePlayer()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MULTI-VIEW OVERLAY -->
+<div id="multi-overlay">
+  <div class="multi-topbar">
+    <div class="multi-topbar-left">
+      <div class="multi-topbar-title">â¬› Multi-View <span class="multi-count" id="multi-count">0/4</span></div>
+    </div>
+    <div class="multi-topbar-right">
+      <div class="multi-layout-pills" id="multi-layout-pills">
+        <button class="multi-layout-btn active" data-l="2" onclick="setMultiLayout(2)" title="2 streams">2</button>
+        <button class="multi-layout-btn" data-l="3" onclick="setMultiLayout(3)" title="3 streams">3</button>
+        <button class="multi-layout-btn" data-l="4" onclick="setMultiLayout(4)" title="4 streams">4</button>
+      </div>
+      <button class="multi-btn primary" onclick="openMultiPicker()" id="multi-add-btn">+ Add Stream</button>
+      <button class="multi-btn danger" onclick="clearMultiAll()">Clear All</button>
+      <button class="multi-btn" onclick="closeMultiView()">âœ• Close</button>
+    </div>
+  </div>
+  <div class="multi-grid layout-2" id="multi-grid"></div>
+</div>
+
+<!-- MULTI-STREAM PICKER -->
+<div id="multi-picker">
+  <div class="multi-picker-modal">
+    <div class="multi-picker-header">
+      <div class="multi-picker-title">Add a stream</div>
+      <button class="player-close" onclick="closeMultiPicker()" style="width:28px;height:28px;font-size:.85rem">âœ•</button>
+    </div>
+    <div class="multi-picker-search">
+      <input type="text" id="multi-search" placeholder="Search channelsâ€¦" oninput="renderMultiPicker()">
+    </div>
+    <div class="multi-picker-list" id="multi-picker-list"></div>
+  </div>
+</div>
+
+<!-- KEYBOARD HINTS -->
+<div class="kbd-hints" id="kbd-hints">
+  <span class="kbd"><key>Space</key> Play/Pause</span>
+  <span class="kbd"><key>â†‘â†“</key> Volume</span>
+  <span class="kbd"><key>M</key> Mute</span>
+  <span class="kbd"><key>Esc</key> Close</span>
+</div>
+
+
